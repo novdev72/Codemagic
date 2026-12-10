@@ -1,0 +1,39 @@
+workflows:
+  uji-hp:
+    name: jeda - APK uji HP
+    environment:
+      java: 17
+    scripts:
+      - name: Siapkan proyek Android
+        script: unzip -q proyek.zip -d jeda
+      - name: Uji dan buat APK
+        script: |
+          cd jeda
+          bash gradlew :kebun:testDebugUnitTest :kebun:assembleDebug
+          cp kebun/build/outputs/apk/debug/kebun-debug.apk ../jeda-0.4.1-uji.apk
+    artifacts:
+      - jeda-0.4.1-uji.apk
+  play-store:
+    name: jeda - AAB Play Store
+    environment:
+      java: 17
+      android_signing:
+        - jeda_upload
+      groups:
+        - jeda_billing
+    scripts:
+      - name: Siapkan proyek Android
+        script: unzip -q proyek.zip -d jeda
+      - name: Buat AAB rilis
+        script: |
+          set -eu
+          : "${CM_KEYSTORE_PATH:?Tambahkan keystore jeda_upload}"
+          : "${JEDA_VERIFIER_URL:?Isi grup jeda_billing}"
+          : "${JEDA_VERIFIER_PUBLIC_KEY:?Isi kunci publik verifikasi}"
+          export ORG_GRADLE_PROJECT_JEDA_VERIFIER_URL="$JEDA_VERIFIER_URL"
+          export ORG_GRADLE_PROJECT_JEDA_VERIFIER_PUBLIC_KEY="$JEDA_VERIFIER_PUBLIC_KEY"
+          cd jeda
+          bash gradlew :kebun:bundleRelease
+          cp kebun/build/outputs/bundle/release/kebun-release.aab ../jeda-0.4.1.aab
+    artifacts:
+      - jeda-0.4.1.aab
