@@ -1,0 +1,53 @@
+workflows:
+  jeda-android-aab:
+    name: Jeda Android AAB (Play Store)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      java: 17
+      groups:
+        # Buat group ini di Codemagic: Teams > Global variables and secrets (atau app > Environment variables).
+        # Isi: JEDA_VERIFIER_URL, JEDA_VERIFIER_PUBLIC_KEY, JEDA_PRIVACY_URL, JEDA_TERMS_URL
+        - jeda_release
+      android_signing:
+        # Upload keystore di Codemagic (Code signing identities > Android keystores), beri nama jeda_release.
+        - jeda_release
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Build release AAB
+        script: |
+          set -euo pipefail
+          # Codemagic menyediakan CM_KEYSTORE_* dari android_signing; app/build.gradle membaca JEDA_KEYSTORE_*.
+          export JEDA_KEYSTORE_PATH="$CM_KEYSTORE_PATH"
+          export JEDA_KEYSTORE_PASSWORD="$CM_KEYSTORE_PASSWORD"
+          export JEDA_KEY_ALIAS="$CM_KEY_ALIAS"
+          export JEDA_KEY_PASSWORD="$CM_KEY_PASSWORD"
+          # Gradle membaca properti dari env ORG_GRADLE_PROJECT_<nama>.
+          export ORG_GRADLE_PROJECT_JEDA_VERIFIER_URL="$JEDA_VERIFIER_URL"
+          export ORG_GRADLE_PROJECT_JEDA_VERIFIER_PUBLIC_KEY="$JEDA_VERIFIER_PUBLIC_KEY"
+          export ORG_GRADLE_PROJECT_JEDA_PRIVACY_URL="$JEDA_PRIVACY_URL"
+          export ORG_GRADLE_PROJECT_JEDA_TERMS_URL="$JEDA_TERMS_URL"
+          chmod +x gradlew
+          ./gradlew :app:bundleRelease --stacktrace
+    artifacts:
+      - app/build/outputs/bundle/release/*.aab
+      - app/build/outputs/mapping/release/**
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
+      # Opsional: unggah otomatis ke Play Console (track internal, sebagai draft).
+      # Butuh service account JSON yang disimpan sebagai variabel GCLOUD_SERVICE_ACCOUNT_CREDENTIALS.
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true

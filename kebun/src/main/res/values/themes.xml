@@ -1,0 +1,16 @@
+<resources>
+<style name="JedaKebun" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#356040</item><item name="android:windowBackground">#f7f6eb</item><item name="android:alertDialogTheme">@style/JedaKebunDialog</item></style>
+<style name="JedaKebunDialog" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#356040</item><item name="android:windowBackground">#ffffff</item></style>
+<style name="JedaAira" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#71334f</item><item name="android:windowBackground">#fff6f4</item><item name="android:alertDialogTheme">@style/JedaAiraDialog</item></style>
+<style name="JedaAiraDialog" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#71334f</item><item name="android:windowBackground">#fffcfb</item></style>
+<style name="JedaMira" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#79462d</item><item name="android:windowBackground">#faf4ea</item><item name="android:alertDialogTheme">@style/JedaMiraDialog</item></style>
+<style name="JedaMiraDialog" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#79462d</item><item name="android:windowBackground">#fffbf5</item></style>
+<style name="JedaRanu" parent="android:style/Theme.Material.NoActionBar"><item name="android:colorAccent">#e5d7bd</item><item name="android:windowBackground">#202e39</item><item name="android:alertDialogTheme">@style/JedaRanuDialog</item></style>
+<style name="JedaRanuDialog" parent="android:style/Theme.Material.Dialog.Alert"><item name="android:colorAccent">#e5d7bd</item><item name="android:windowBackground">#293a47</item></style>
+<style name="JedaSena" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#752f4a</item><item name="android:windowBackground">#f9f3f5</item><item name="android:alertDialogTheme">@style/JedaSenaDialog</item></style>
+<style name="JedaSenaDialog" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#752f4a</item><item name="android:windowBackground">#fffbfd</item></style>
+<style name="JedaLuma" parent="android:style/Theme.Material.NoActionBar"><item name="android:colorAccent">#75f0d1</item><item name="android:windowBackground">#0c2934</item><item name="android:alertDialogTheme">@style/JedaLumaDialog</item></style>
+<style name="JedaLumaDialog" parent="android:style/Theme.Material.Dialog.Alert"><item name="android:colorAccent">#75f0d1</item><item name="android:windowBackground">#153a46</item></style>
+<style name="JedaOrion" parent="android:style/Theme.Material.NoActionBar"><item name="android:colorAccent">#f0bd68</item><item name="android:windowBackground">#191f33</item><item name="android:alertDialogTheme">@style/JedaOrionDialog</item></style>
+<style name="JedaOrionDialog" parent="android:style/Theme.Material.Dialog.Alert"><item name="android:colorAccent">#f0bd68</item><item name="android:windowBackground">#242d42</item></style>
+</resources>
