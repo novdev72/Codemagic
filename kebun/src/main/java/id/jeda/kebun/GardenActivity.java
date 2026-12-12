@@ -420,9 +420,15 @@ public final class GardenActivity extends Activity {
             LinearLayout bar=col();bar.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
             bar.setContentDescription(date.format(DateTimeFormatter.ofPattern("EEEE, d MMM",new Locale("id","ID")))+": "+value+" sesi fokus");
             bars.addView(bar,new LinearLayout.LayoutParams(0,-2,1));
-            label(bar,Integer.toString(value),13,INK,false);
-            View mark=new View(this);mark.setBackground(surface(GREEN,4,false));bar.addView(mark,dp(14),dp(2+48*value/peak));
-            label(bar,date.format(DateTimeFormatter.ofPattern("EEE",new Locale("id","ID"))),12,MUTE,false);
+            label(bar,value>0?Integer.toString(value):"",13,INK,true);
+            FrameLayout track=new FrameLayout(this);track.setBackground(surface(WASH,8,false));
+            View mark=new View(this);
+            mark.setBackground(surface(value>0?GREEN:(MUTE&0x00ffffff)|0x66000000,8,false));
+            int barH=value==0?dp(6):dp(16)+dp(80)*value/peak;
+            track.addView(mark,new FrameLayout.LayoutParams(-1,barH,Gravity.BOTTOM));
+            bar.addView(track,dp(22),dp(96));
+            boolean today=i==0;
+            label(bar,date.format(DateTimeFormatter.ofPattern("EEE",new Locale("id","ID"))),12,today?INK:MUTE,today);
         }
         boolean hasHistory=false;
         for(int i=0;i<7;i++){
