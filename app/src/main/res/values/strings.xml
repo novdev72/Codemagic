@@ -1,5 +1,0 @@
-<resources>
-    <string name="app_name">Jeda</string>
-    <string name="go_back">Kembali</string>
-    <string name="service_description">Menutup feed yang terdeteksi pada aplikasi pilihanmu. Membaca ID dan status elemen navigasi di perangkat; tidak menyimpan isi pesan atau layar. Bisa dimatikan kapan saja.</string>
-</resources>
