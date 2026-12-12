@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.*;
 import android.provider.Settings;
+import android.util.TypedValue;
 import android.view.*;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.*;
@@ -75,6 +76,7 @@ public final class GardenActivity extends Activity {
     private int tab, step=-1, goal, duration, from, to, budget;
     private boolean reduce;
     private boolean animateNext=true;
+    private boolean settingsOpen;
     private TextView dayPct;
     private final java.util.List<android.animation.Animator> loops=new java.util.ArrayList<>();
     private boolean[] enabled=new boolean[Feed.values().length];
@@ -110,6 +112,7 @@ public final class GardenActivity extends Activity {
     @Override protected void onResume(){super.onResume();returningHome=true;if(billing!=null)billing.connect();refreshThemes();if(s!=null){s.reconcile();if(s.p.getBoolean(DayNotification.ENABLED,false))DayNotification.sync(this);draw();}handler.removeCallbacks(tick);handler.post(tick);}
     @Override protected void onPause(){if(tab==0 && step<0)s.p.edit().putLong("lastHome",System.currentTimeMillis()).apply();handler.removeCallbacks(tick);super.onPause();}
     @Override public void onBackPressed(){
+        if(step<0 && settingsOpen){settingsOpen=false;draw();return;}
         if(step>0){step--;draw();}else if(step==0 && s.p.getBoolean("setup",false)){step=-1;draw();}
         else if(step<0 && tab!=0){tab=0;draw();}else super.onBackPressed();
     }
@@ -157,10 +160,13 @@ public final class GardenActivity extends Activity {
         root.setOnApplyWindowInsetsListener((view,i)->{view.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         LinearLayout header=row();pad(header,16,7);root.addView(header,-1,-2);art(header,R.drawable.leaficon,36,36,false);
         TextView brand=label(header,"jeda",21,INK,true);brand.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
-        if(step<0){header.addView(button(theme()+" ▾",WASH,INK,this::themes));Button settings=button("Setelan",WHITE,INK,this::settings);header.addView(settings);}
+        if(step<0){
+            if(settingsOpen)header.addView(button("Kembali",WASH,INK,()->{settingsOpen=false;draw();}));
+            else{header.addView(button(theme()+" ▾",WASH,INK,this::themes));header.addView(button("Setelan",WHITE,INK,()->{settingsOpen=true;draw();}));}
+        }
         scroll=new ScrollView(this);body=col();pad(body,18,12);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         clockText=null;dayText=null;dayPct=null;dayBar=null;
-        if(step>=0)wizard();else{
+        if(step>=0)wizard();else if(settingsOpen)settingsPage();else{
             if(tab==0)home();else if(tab==1)rules();else progress();
             LinearLayout nav=row();pad(nav,6,6);nav.setBackground(surface(WHITE,28,true));nav.setElevation(dp(8));
             LinearLayout.LayoutParams navLp=new LinearLayout.LayoutParams(-1,-2);navLp.setMargins(dp(14),0,dp(14),dp(12));root.addView(nav,navLp);
@@ -427,8 +433,8 @@ public final class GardenActivity extends Activity {
             int barH=value==0?dp(6):dp(16)+dp(80)*value/peak;
             track.addView(mark,new FrameLayout.LayoutParams(-1,barH,Gravity.BOTTOM));
             bar.addView(track,dp(22),dp(96));
-            boolean today=i==0;
-            label(bar,date.format(DateTimeFormatter.ofPattern("EEE",new Locale("id","ID"))),12,today?INK:MUTE,today);
+            boolean isToday=i==0;
+            label(bar,date.format(DateTimeFormatter.ofPattern("EEE",new Locale("id","ID"))),12,isToday?INK:MUTE,isToday);
         }
         boolean hasHistory=false;
         for(int i=0;i<7;i++){
@@ -444,12 +450,57 @@ public final class GardenActivity extends Activity {
         if(!hasHistory)label(days,"Belum ada aktivitas minggu ini.",14,MUTE,false);
         gap(body,10);label(body,"Durasi menghitung waktu saat feed sasaran terdeteksi dan aturan sedang berjalan.",13,MUTE,false);
     }
-    private void settings(){
-        String[] choices={"Ubah tujuan dan jadwal","Izin aksesibilitas","Privasi","Hapus data di perangkat","Tema pendamping"};
-        new AlertDialog.Builder(this).setTitle("jeda "+BuildConfig.VERSION_NAME).setItems(choices,(d,w)->{
-            if(w==4)themes();else if(w==0)edit();else if(w==1)permission();else if(w==2)new AlertDialog.Builder(this).setTitle("Privasi").setMessage("Versi Kebun menyimpan tujuan, aturan, waktu penggunaan feed terdeteksi, dan jumlah pengalihan di HP ini. Untuk langganan, token pembelian dikirim ke layanan verifikasi Google Play melalui server Jeda.").setPositiveButton("Tutup",null).show();
-            else new AlertDialog.Builder(this).setTitle("Hapus aturan dan progres?").setMessage("Semua catatan lokal akan dihapus dan sesi akan berhenti.").setPositiveButton("Hapus",(a,b)->{if(new AwaySchedule(s.p).active(AwaySchedule.now())){notice("Hapus data tersedia setelah Jam Bebas HP selesai.");return;}s.p.edit().clear().apply();DayNotification.sync(this);readDraft();step=0;tab=0;draw();}).setNegativeButton("Batal",null).show();
-        }).show();
+    private void settingsPage(){
+        label(body,"Setelan",28,INK,true);
+        label(body,"Atur aturan, izin, dan tampilan Jeda.",15,MUTE,false);
+        gap(body,14);
+        LinearLayout hero=row();pad(hero,16,14);hero.setBackground(surface(WASH,26,false));body.addView(hero,-1,-2);
+        art(hero,picture(theme(),0),84,84,false);
+        LinearLayout copy=col();pad(copy,12,0);hero.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        label(copy,"Tema "+theme(),17,INK,true);
+        label(copy,serviceEnabled(this)?"Aksesibilitas aktif. Jeda siap bekerja.":"Aksesibilitas belum aktif.",14,MUTE,false);
+        gap(body,18);
+        label(body,"ATURAN",12,MUTE,false);gap(body,6);
+        LinearLayout g=settingGroup();
+        settingRow(g,"Ubah tujuan dan jadwal","Tujuan, batas, dan jam aturan",INK,()->{settingsOpen=false;edit();});
+        settingRow(g,"Jam Bebas HP","Jeda aplikasi pilihan pada jam tertentu",INK,this::openAway);
+        gap(body,16);
+        label(body,"AKSES",12,MUTE,false);gap(body,6);
+        g=settingGroup();
+        settingRow(g,"Izin aksesibilitas",serviceEnabled(this)?"Aktif · ketuk untuk melihat detail":"Belum aktif · ketuk untuk mengaktifkan",INK,this::permission);
+        gap(body,16);
+        label(body,"TAMPILAN",12,MUTE,false);gap(body,6);
+        g=settingGroup();
+        settingRow(g,"Tema pendamping",theme()+" · ketuk untuk memilih",INK,this::themes);
+        gap(body,16);
+        label(body,"INFORMASI",12,MUTE,false);gap(body,6);
+        g=settingGroup();
+        settingRow(g,"Privasi","Data apa yang disimpan di HP ini",INK,this::privacy);
+        gap(body,16);
+        label(body,"ZONA BERBAHAYA",12,MUTE,false);gap(body,6);
+        g=settingGroup();
+        settingRow(g,"Hapus data di perangkat","Semua catatan lokal akan dihapus",INK,this::confirmDelete);
+        gap(body,18);
+        label(body,"jeda "+BuildConfig.VERSION_NAME,13,MUTE,false);
+    }
+    private LinearLayout settingGroup(){
+        LinearLayout g=col();g.setBackground(surface(WHITE,20,true));body.addView(g,-1,-2);return g;
+    }
+    private void settingRow(LinearLayout g,String title,String sub,int titleColor,Runnable f){
+        if(g.getChildCount()>0){View d=new View(this);d.setBackgroundColor(BORDER);g.addView(d,-1,dp(1));}
+        LinearLayout r=row();pad(r,16,14);
+        TypedValue tv=new TypedValue();getTheme().resolveAttribute(android.R.attr.selectableItemBackground,tv,true);r.setBackgroundResource(tv.resourceId);
+        r.setClickable(true);r.setOnClickListener(v->f.run());
+        LinearLayout c=col();r.addView(c,new LinearLayout.LayoutParams(0,-2,1));
+        label(c,title,16,titleColor,false);label(c,sub,13,MUTE,false);
+        label(r,"›",22,MUTE,false);
+        g.addView(r,-1,-2);
+    }
+    private void privacy(){
+        new AlertDialog.Builder(this).setTitle("Privasi").setMessage("Versi Kebun menyimpan tujuan, aturan, waktu penggunaan feed terdeteksi, dan jumlah pengalihan di HP ini. Untuk langganan, token pembelian dikirim ke layanan verifikasi Google Play melalui server Jeda.").setPositiveButton("Tutup",null).show();
+    }
+    private void confirmDelete(){
+        new AlertDialog.Builder(this).setTitle("Hapus aturan dan progres?").setMessage("Semua catatan lokal akan dihapus dan sesi akan berhenti.").setPositiveButton("Hapus",(a,b)->{if(new AwaySchedule(s.p).active(AwaySchedule.now())){notice("Hapus data tersedia setelah Jam Bebas HP selesai.");return;}s.p.edit().clear().apply();DayNotification.sync(this);readDraft();settingsOpen=false;step=0;tab=0;draw();}).setNegativeButton("Batal",null).show();
     }
     private void permission(){
         new AlertDialog.Builder(this).setTitle("Izinkan pengalihan tab?")
