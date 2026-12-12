@@ -4,7 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.ResolveInfo;
 import android.graphics.Canvas;
-import android.graphics.GradientDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
