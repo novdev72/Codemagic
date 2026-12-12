@@ -51,7 +51,7 @@ export function makeServer({ packageName, privateKey, get = getSubscription, ack
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  const packageName = process.env.ANDROID_PACKAGE ?? 'id.jeda.kebun';
+  const packageName = process.env.ANDROID_PACKAGE ?? 'id.jeda.fokus';
   if (!process.env.ENTITLEMENT_PRIVATE_KEY_FILE || !process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error('Set ENTITLEMENT_PRIVATE_KEY_FILE and GOOGLE_APPLICATION_CREDENTIALS before starting.');
   const privateKey = createPrivateKey(await readFile(process.env.ENTITLEMENT_PRIVATE_KEY_FILE));
   const server = makeServer({ packageName, privateKey });

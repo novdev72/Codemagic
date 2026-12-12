@@ -8,7 +8,7 @@ android {
     namespace 'id.jeda.kebun'
     compileSdk 36
     defaultConfig {
-        applicationId 'id.jeda.kebun'
+        applicationId 'id.jeda.fokus'
         minSdk 26
         targetSdk 36
         versionCode 12
