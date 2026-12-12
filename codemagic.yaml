@@ -39,8 +39,3 @@ workflows:
         notify:
           success: true
           failure: true
-      # Opsional: unggah otomatis ke Play Console (track internal, sebagai draft).
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true
