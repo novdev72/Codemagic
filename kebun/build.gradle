@@ -11,7 +11,7 @@ android {
         applicationId 'id.jeda.fokus'
         minSdk 26
         targetSdk 36
-        versionCode 12
+        versionCode 13
         versionName '0.4.5'
         buildConfigField 'String', 'VERIFIER_URL', quoted(verifierUrl)
         buildConfigField 'String', 'VERIFIER_PUBLIC_KEY', quoted(verifierKey)
